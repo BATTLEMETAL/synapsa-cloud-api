@@ -1,0 +1,286 @@
+{
+    "source": "Synapsa Knowledge Base — Normy VAT PL",
+    "version": "2026.3",
+    "years": {
+        "2018": {
+            "year": 2018,
+            "description": "Przed wdrożeniem split payment. Normalne faktury VAT.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": null,
+            "ksef_required": false,
+            "important_notes": [
+                "Brak obowiązku dopisku o mechanizmie podzielonej płatności",
+                "Faktury papierowe OK",
+                "Faktury e-mail OK"
+            ]
+        },
+        "2019": {
+            "year": 2019,
+            "description": "Dobrowolny mechanizm podzielonej płatności (MPP) od 1 listopada 2019.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": false,
+            "important_notes": [
+                "Od 01.11.2019: obowiązkowy MPP dla wierzytelności >15000 PLN z załącznika nr 15",
+                "Obowiązkowy dopisek: 'Mechanizm podzielonej płatności'"
+            ]
+        },
+        "2020": {
+            "year": 2020,
+            "description": "Obowiązkowy MPP dla towarów/usług z załącznika nr 15.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": false,
+            "important_notes": [
+                "Obowiązkowy MPP: kwota brutto >15000 PLN + towary z zał. 15 do ustawy VAT",
+                "Można wstawić 'MPP' lub 'mechanizm podzielonej płatności'"
+            ]
+        },
+        "2021": {
+            "year": 2021,
+            "description": "Covid: Tarcze antyinflacyjne. Bez zmian w zasadach fakturowania.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": false,
+            "important_notes": [
+                "Bez zmian strukturalnych w fakturowaniu",
+                "Tarcze: możliwe zerowe stawki VAT na wybrane towary (spożywcze)"
+            ]
+        },
+        "2022": {
+            "year": 2022,
+            "description": "Tarcza antyinflacyjna: zerowy VAT na żywność i paliwa (czasowo).",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": false,
+            "important_notes": [
+                "Zerowy VAT na żywność (01.02-31.07.2022)",
+                "Zerowy VAT na paliwa (01.02-31.07.2022)",
+                "KSeF dobrowolny"
+            ]
+        },
+        "2023": {
+            "year": 2023,
+            "description": "SLIM VAT 3 — uproszczenia. KSeF dobrowolny.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": false,
+            "ksef_voluntary": true,
+            "important_notes": [
+                "SLIM VAT 3: od 01.07.2023",
+                "KSeF dobrowolny — zalecany",
+                "Uproszczenie zasad korekt i paragonów"
+            ]
+        },
+        "2024": {
+            "year": 2024,
+            "description": "KSeF odroczony. Powrót wyższej stawki VAT 5% na żywność.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": false,
+            "ksef_required_large_firms": false,
+            "ksef_voluntary": true,
+            "important_notes": [
+                "KSeF ZOSTAŁ ODROCZONY do 2026. W 2024 roku pozostaje dobrowolny.",
+                "Zakończenie tarczy inflacyjnej: VAT 5% na żywność wraca od 01.04.2024"
+            ]
+        },
+        "2025": {
+            "year": 2025,
+            "description": "Rok przygotowawczy do wejścia w życie KSeF. Całkowicie dobrowolny w każdym profilu działalności.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": false,
+            "ksef_voluntary": true,
+            "important_notes": [
+                "KSeF całkowicie dobrowolny w całym 2025 roku.",
+                "Czas dla przedsiębiorstw na dostosowanie i integrację z bramkami Ministerstwa Finansów"
+            ]
+        },
+        "2026": {
+            "year": 2026,
+            "description": "OBOWIĄZKOWY KSeF wedle nowej legislacji odrzuconej w 2024.",
+            "required_fields": [
+                "data wystawienia",
+                "numer faktury",
+                "NIP sprzedawcy",
+                "NIP nabywcy",
+                "adres sprzedawcy",
+                "adres nabywcy",
+                "opis towaru/usługi",
+                "kwota netto",
+                "stawka VAT",
+                "kwota podatku VAT",
+                "kwota brutto",
+                "numer KSeF"
+            ],
+            "vat_rates": [
+                23,
+                8,
+                5,
+                0
+            ],
+            "split_payment_threshold_pln": 15000,
+            "split_payment_note": "Mechanizm podzielonej płatności",
+            "ksef_required": true,
+            "ksef_voluntary": false,
+            "important_notes": [
+                "Od 01.02.2026 obowiązek dla firm > 200 mln PLN",
+                "Od 01.04.2026 powszechny obowiązek KSeF dla MŚP",
+                "Faktury papierowe i PDF dla B2B przestają być ważne prawnie.",
+                "Brak numeru KSeF oznacza fakturę wadliwą."
+            ]
+        }
+    }
+}

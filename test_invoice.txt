@@ -1,0 +1,24 @@
+﻿FAKTURA VAT
+Nr 15/06/2026
+Data wystawienia: 18.06.2026
+Data sprzedazy: 18.06.2026
+
+Sprzedawca:
+Firma Testowa Sp. z o.o.
+ul. Testowa 1, 00-001 Warszawa
+NIP sprzedawcy: 5260304403
+
+Nabywca:
+Klient XYZ Sp. z o.o.
+ul. Przykladowa 5, 00-002 Warszawa
+NIP nabywcy: 5260304403
+
+Konto bankowe: PL61109010140000071219812874
+Termin platnosci: 25.06.2026
+
+Pozycje:
+1. Usluga programistyczna  netto: 10 000,00  VAT 23%  vat: 2 300,00  brutto: 12 300,00
+
+RAZEM: brutto 12 300,00 PLN
+
+Mechanizm podzielonej platnosci NIE dotyczy.
