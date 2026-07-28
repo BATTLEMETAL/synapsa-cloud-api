@@ -124,7 +124,7 @@ class RuleAuditResponse(BaseModel):
 
 class FullAuditResponse(RuleAuditResponse):
     ai_analysis: dict[str, Any] = Field(
-        description="GPT-4o-mini semantic analysis with RAG context"
+        description="Groq Llama 3.3 70B semantic analysis with Pinecone RAG context"
     )
     rag_context_used: bool = Field(
         description="Whether Pinecone RAG context was successfully retrieved"
@@ -185,12 +185,12 @@ async def info():
         description=(
             "AI-powered Polish VAT invoice auditing. "
             "Validates NIP, VAT rates, MPP split-payment, KSeF numbers, "
-            "and arithmetic. Adds GPT-4o-mini semantic analysis with RAG."
+            "and arithmetic. Adds Groq Llama 3.3 70B semantic analysis with Pinecone RAG."
         ),
         architecture={
-            "llm": "OpenAI GPT-4o-mini",
+            "llm": "Groq — Llama 3.3 70B Versatile",
             "vector_db": "Pinecone (vat-norms-pl index)",
-            "embeddings": "text-embedding-3-small",
+            "embeddings": "fastembed BAAI/bge-small-en-v1.5 (local, no API cost)",
             "ocr": "PyMuPDF + Tesseract (pol+eng)",
             "framework": "FastAPI (async)",
             "hosting": "Railway.app (Docker)",
