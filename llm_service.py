@@ -59,15 +59,13 @@ async def analyze_invoice_with_ai(
     rule_based_result: dict,
 ) -> dict[str, Any]:
     """
-    Llama 3.3 70B semantic analysis of an invoice via Groq API.
+    Llama 3.3 70B semantic analysis via Groq API.
+    Groq free limits: 30 RPM | 14,400 TPM | 1,440 RPD
 
-    Args:
-        document_text:      Raw extracted invoice text
-        rag_context:        Relevant VAT law context from Pinecone RAG
-        rule_based_result:  Result from vat_validator.run_audit()
-
-    Returns:
-        Parsed JSON dict with AI analysis
+    Optimizations:
+    - Invoice text truncated to 2000 chars (~500 tokens)
+    - max_tokens=512 (JSON response needs ~250-350 tokens)
+    - Graceful fallback on 429 / timeout — returns rule-based note
     """
     client = _get_client()
 
@@ -79,10 +77,15 @@ async def analyze_invoice_with_ai(
         f"- Invoice year: {rule_based_result.get('invoice_year')}\n"
     )
 
+    # Truncate to 2000 chars — ~500 tokens, saves daily Groq quota
+    invoice_snippet = document_text[:2000]
+    if len(document_text) > 2000:
+        invoice_snippet += "\n[...truncated for token efficiency]"
+
     user_message = (
-        f"=== VAT REGULATIONS CONTEXT ===\n{rag_context}\n\n"
+        f"=== VAT REGULATIONS CONTEXT ===\n{rag_context[:800]}\n\n"
         f"=== RULE-BASED PRE-CHECK ===\n{rule_summary}\n\n"
-        f"=== INVOICE TEXT ===\n{document_text[:3500]}"
+        f"=== INVOICE TEXT ===\n{invoice_snippet}"
     )
 
     try:
@@ -93,23 +96,44 @@ async def analyze_invoice_with_ai(
                 {"role": "user", "content": user_message},
             ],
             temperature=0.1,
-            max_tokens=1000,
+            max_tokens=512,           # was 1000 — JSON response needs ~300 tokens
             response_format={"type": "json_object"},
+            timeout=25.0,             # Railway request timeout is 60s; leave buffer
         )
         raw = response.choices[0].message.content
         return json.loads(raw)
 
     except json.JSONDecodeError as e:
-        logger.error("JSON decode error from Groq response: %s", e)
+        logger.error("JSON decode error from Groq: %s", e)
         return {
-            "error": "Failed to parse AI response as JSON",
-            "ai_summary": "AI analysis failed — rule-based results are still valid.",
+            "error": "Failed to parse AI response",
+            "ai_summary": "AI parsing failed — rule-based results are valid.",
             "confidence": "LOW",
         }
     except Exception as e:
+        err_str = str(e).lower()
+        # Groq 429 rate limit — graceful degradation
+        if "429" in err_str or "rate_limit" in err_str or "quota" in err_str:
+            logger.warning("Groq rate limit hit — returning rule-based fallback")
+            return {
+                "ai_summary": (
+                    "AI analysis temporarily unavailable (rate limit). "
+                    "Rule-based results above are valid."
+                ),
+                "confidence": "N/A",
+                "note": "Groq free tier: 30 RPM / 1440 req/day. Try again in 1 minute.",
+            }
+        # Timeout or other network error
+        if "timeout" in err_str or "timed out" in err_str:
+            logger.warning("Groq request timed out")
+            return {
+                "ai_summary": "AI analysis timed out. Rule-based results are valid.",
+                "confidence": "N/A",
+            }
         logger.error("Groq API error: %s", e)
         return {
             "error": str(e),
             "ai_summary": "AI analysis unavailable — see rule-based results.",
             "confidence": "LOW",
         }
+

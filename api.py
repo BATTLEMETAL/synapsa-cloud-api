@@ -134,6 +134,9 @@ class FullAuditResponse(RuleAuditResponse):
 # Helpers
 # ---------------------------------------------------------------------------
 
+MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB — protects Railway 512MB RAM
+
+
 def _validate_upload(file: UploadFile) -> str:
     """Return file extension or raise HTTPException."""
     filename = file.filename or "upload"
@@ -152,6 +155,11 @@ def _validate_upload(file: UploadFile) -> str:
 async def _save_upload(file: UploadFile, ext: str) -> str:
     """Save UploadFile to a temp path and return the path."""
     content = await file.read()
+    if len(content) > MAX_FILE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"File too large: {len(content) / 1024 / 1024:.1f} MB. Max allowed: 5 MB.",
+        )
     tmp = tempfile.NamedTemporaryFile(suffix=ext, delete=False)
     tmp.write(content)
     tmp.close()
