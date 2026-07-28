@@ -1,6 +1,6 @@
 # Synapsa Cloud API
 
-[![Live API](https://img.shields.io/badge/Live-API-brightgreen)](https://synapsa-cloud-api-production.up.railway.app/docs)
+[![Live API](https://img.shields.io/badge/Live-API-brightgreen)](https://synapsa-cloud-api-production-c3c5.up.railway.app/docs)
 [![Python](https://img.shields.io/badge/Python-3.12-blue)]()
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)]()
 [![Groq](https://img.shields.io/badge/LLM-Groq%20Llama%203.3%2070B-F55036)]()
@@ -14,7 +14,7 @@
 
 ## 🚀 Live Demo
 
-**Swagger UI:** [https://synapsa-cloud-api-production.up.railway.app/docs](https://synapsa-cloud-api-production.up.railway.app/docs)
+**Swagger UI:** [https://synapsa-cloud-api-production-c3c5.up.railway.app/docs](https://synapsa-cloud-api-production-c3c5.up.railway.app/docs)
 
 Upload a Polish invoice (PDF/PNG/JPG/TXT) and receive a structured audit report in seconds.
 
