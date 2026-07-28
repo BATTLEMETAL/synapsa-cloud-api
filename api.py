@@ -244,7 +244,7 @@ async def audit_rule_only(
     "/audit/invoice",
     response_model=FullAuditResponse,
     tags=["Audit"],
-    summary="Full audit: rule-based + GPT-4o-mini + Pinecone RAG",
+    summary="Full audit: rule-based + Groq Llama 3.3 70B + Pinecone RAG",
 )
 async def audit_invoice_full(
     file: Annotated[UploadFile, File(description="Invoice file: PDF, PNG, JPG, TIFF")],
@@ -258,9 +258,9 @@ async def audit_invoice_full(
     1. Extract text (PyMuPDF → Tesseract OCR fallback)
     2. Rule-based audit (NIP, VAT rates, MPP, KSeF, arithmetic)
     3. Retrieve relevant VAT law from **Pinecone** (RAG)
-    4. Semantic analysis via **GPT-4o-mini** with legal context
+    4. Semantic analysis via **Groq Llama 3.3 70B** with legal context
 
-    **Cost:** ~$0.001 per invoice (GPT-4o-mini pricing).
+    **Cost:** ~$0 per invoice (Groq free tier; fastembed runs locally).
     """
     ext = _validate_upload(file)
     tmp_path = await _save_upload(file, ext)
