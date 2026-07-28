@@ -65,9 +65,10 @@ app = FastAPI(
     description=(
         "🇵🇱 **Production RAG API** for Polish VAT invoice auditing.\n\n"
         "Combines rule-based validation (NIP, MPP, KSeF arithmetic) with "
-        "AI semantic analysis powered by **OpenAI GPT-4o-mini** and "
+        "AI semantic analysis powered by **Groq Llama 3.3 70B** and "
         "**Pinecone** vector storage seeded with Polish tax law (2018-2026).\n\n"
-        "**Source code:** [github.com/BATTLEMETAL/synapsa-cloud-api](https://github.com/BATTLEMETAL)\n\n"
+        "Embeddings: **fastembed BAAI/bge-small-en-v1.5** (CPU, no API cost).\n\n"
+        "**Source code:** [github.com/BATTLEMETAL/synapsa-cloud-api](https://github.com/BATTLEMETAL/synapsa-cloud-api)\n\n"
         "Built by Michał Zalewski — migrated from an offline GPU system "
         "(Qwen 2.5 + ChromaDB) to a cloud-native architecture."
     ),
