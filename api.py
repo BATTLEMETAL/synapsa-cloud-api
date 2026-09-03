@@ -26,7 +26,7 @@ from typing import Annotated, Any
 import uvicorn
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from document_parser import SUPPORTED_EXTENSIONS, extract_text_from_file
@@ -171,7 +171,13 @@ async def _save_upload(file: UploadFile, ext: str) -> str:
 # Routes
 # ---------------------------------------------------------------------------
 
-@app.get("/health", response_model=HealthResponse, tags=["System"])
+@app.get("/", include_in_schema=False)
+async def root():
+    """Redirect root path to interactive Swagger UI documentation."""
+    return RedirectResponse(url="/docs")
+
+
+@app.api_route("/health", methods=["GET", "HEAD"], response_model=HealthResponse, tags=["System"])
 async def health():
     """Liveness probe — returns service status and metadata."""
     return HealthResponse()
