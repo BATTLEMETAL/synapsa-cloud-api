@@ -1,20 +1,29 @@
 # Synapsa Cloud API
 
-[![Live API](https://img.shields.io/badge/Live-API-brightgreen)](https://synapsa-cloud-api-production-c3c5.up.railway.app/docs)
-[![Python](https://img.shields.io/badge/Python-3.12-blue)]()
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)]()
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)]()
+[![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)]()
 [![Groq](https://img.shields.io/badge/LLM-Groq%20Llama%203.3%2070B-F55036)]()
 [![Pinecone](https://img.shields.io/badge/Vector_DB-Pinecone-6B3FA0)]()
-[![Docker](https://img.shields.io/badge/Deploy-Railway.app-0B0D0E)]()
+[![Deploy](https://img.shields.io/badge/Deploy-Railway.app-0B0D0E)]()
 
-> **Production-deployed REST API** for Polish VAT invoice auditing using RAG + LLM.  
+> **Production-grade REST API** for Polish VAT invoice auditing using RAG + LLM.  
 > Cloud-native migration from an offline GPU system (Qwen 2.5 + ChromaDB on RTX 3060).
 
 ---
 
-## 🚀 Live Demo
+## 🚀 Deployment & Demo
 
-**Swagger UI:** [https://synapsa-cloud-api-production-c3c5.up.railway.app/docs](https://synapsa-cloud-api-production-c3c5.up.railway.app/docs)
+Containerized with Docker and configured for 1-click deployment on **Railway.app** or any container host:
+
+```bash
+# 1. Build and run container
+docker build -t synapsa-cloud-api .
+docker run -p 8000:8000 --env-file .env synapsa-cloud-api
+
+# 2. Open interactive Swagger UI
+# http://localhost:8000/docs
+```
 
 Upload a Polish invoice (PDF/PNG/JPG/TXT) and receive a structured audit report in seconds.
 
