@@ -1,20 +1,27 @@
 # Synapsa Cloud API
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)]()
-[![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)]()
-[![Groq](https://img.shields.io/badge/LLM-Groq%20Llama%203.3%2070B-F55036)]()
-[![Pinecone](https://img.shields.io/badge/Vector_DB-Pinecone-6B3FA0)]()
-[![Deploy](https://img.shields.io/badge/Deploy-Railway.app-0B0D0E)]()
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://www.python.org)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Swagger_UI-46E3B7?logo=render&logoColor=white)](https://synapsa-cloud-api.onrender.com/docs)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](./Dockerfile)
+[![Groq](https://img.shields.io/badge/LLM-Groq%20Llama%203.3%2070B-F55036)](https://groq.com)
+[![Pinecone](https://img.shields.io/badge/Vector_DB-Pinecone-6B3FA0)](https://www.pinecone.io)
+[![Deploy](https://img.shields.io/badge/Deploy-Render.com-46E3B7?logo=render&logoColor=white)](https://synapsa-cloud-api.onrender.com/docs)
 
 > **Production-grade REST API** for Polish VAT invoice auditing using RAG + LLM.  
 > Cloud-native migration from an offline GPU system (Qwen 2.5 + ChromaDB on RTX 3060).
 
 ---
 
-## 🚀 Deployment & Demo
+## 🚀 Live Demo & Deployment
 
-Containerized with Docker and configured for 1-click deployment on **Railway.app** or any container host:
+### 🌐 Live Interactive Swagger UI
+👉 **[synapsa-cloud-api.onrender.com/docs](https://synapsa-cloud-api.onrender.com/docs)**  
+Liveness & metadata probe: **[`/health`](https://synapsa-cloud-api.onrender.com/health)**
+
+> *Note: Hosted on Render Free Tier. The container spins down during inactivity — initial cold start may take ~30–50 seconds on first request.*
+
+### 🐳 Run Locally via Docker
 
 ```bash
 # 1. Build and run container
@@ -36,7 +43,7 @@ Client (PDF/PNG/JPG invoice)
         │
         ▼
 ┌─────────────────────────────────────────────────────┐
-│              FastAPI (Railway.app Docker)            │
+│              FastAPI (Render.com Docker)            │
 │                                                      │
 │  1. Document Parser                                  │
 │     PyMuPDF → text layer                            │
@@ -104,7 +111,7 @@ Client (PDF/PNG/JPG invoice)
 | **Embeddings** | fastembed — BAAI/bge-small-en-v1.5 (local, no API cost) |
 | **Vector DB** | Pinecone serverless (`vat-norms-pl` index) |
 | **OCR** | PyMuPDF + Tesseract (pol+eng) |
-| **Hosting** | Railway.app (Docker container) |
+| **Hosting** | Render.com (Docker container) |
 | **Rate limit protection** | Graceful 429 fallback, 25s timeout, 5MB file guard |
 | **Knowledge Base** | Polish VAT law 2018–2026 (KSeF, MPP, SLIM VAT 3) |
 
