@@ -1,0 +1,76 @@
+# Azure Container Apps declarative specification for Synapsa Cloud API (Enterprise Profile)
+# Deploy via: az containerapp create --resource-group rg-synapsa-ai --yaml infra/azure/containerapp.yaml
+type: Microsoft.App/containerApps
+location: westeurope
+identity:
+  type: SystemAssigned
+properties:
+  managedEnvironmentId: /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-synapsa-ai/providers/Microsoft.App/managedEnvironments/cae-synapsa
+  configuration:
+    activeRevisionsMode: Single
+    ingress:
+      external: true
+      targetPort: 8000
+      transport: auto
+      allowInsecure: false
+    secrets:
+      - name: synapsa-api-key
+        keyVaultUrl: https://<KEY_VAULT_NAME>.vault.azure.net/secrets/synapsa-api-key
+        identity: system
+  template:
+    containers:
+      - name: synapsa-cloud-api
+        image: <ACR_NAME>.azurecr.io/synapsa-cloud-api:v3.0.0
+        resources:
+          cpu: 1.0
+          memory: 2.0Gi
+        env:
+          - name: PORT
+            value: "8000"
+          - name: HOSTING_ENV
+            value: "Azure Container Apps"
+          - name: LLM_PROVIDER
+            value: "azure_openai"
+          - name: AZURE_USE_MANAGED_IDENTITY
+            value: "true"
+          - name: AZURE_OPENAI_ENDPOINT
+            value: "https://<AOAI_RESOURCE>.openai.azure.com/"
+          - name: AZURE_OPENAI_DEPLOYMENT
+            value: "gpt-4o-mini"
+          - name: AZURE_OPENAI_API_VERSION
+            value: "2024-10-21"
+          - name: VECTOR_STORE_PROVIDER
+            value: "azure_ai_search"
+          - name: AZURE_SEARCH_ENDPOINT
+            value: "https://<SEARCH_SERVICE>.search.windows.net"
+          - name: AZURE_SEARCH_INDEX
+            value: "vat-norms-pl"
+          - name: AZURE_KEY_VAULT_URL
+            value: "https://<KEY_VAULT_NAME>.vault.azure.net/"
+          - name: PII_REDACTION_ENABLED
+            value: "true"
+          - name: API_KEY
+            secretRef: synapsa-api-key
+          - name: CORS_ALLOW_ORIGINS
+            value: "https://portal.azure.com"
+        probes:
+          - type: Liveness
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          - type: Readiness
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 15
+    scale:
+      minReplicas: 0
+      maxReplicas: 5
+      rules:
+        - name: http-scaling
+          http:
+            metadata:
+              concurrentRequests: "20"

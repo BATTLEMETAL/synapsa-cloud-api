@@ -1,154 +1,100 @@
 # Synapsa Cloud API
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)](https://langchain-ai.github.io/langgraph/)
 [![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://www.python.org)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Swagger_UI-46E3B7?logo=render&logoColor=white)](https://synapsa-cloud-api.onrender.com/docs)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](./Dockerfile)
-[![Groq](https://img.shields.io/badge/LLM-Groq%20Llama%203.3%2070B-F55036)](https://groq.com)
-[![Pinecone](https://img.shields.io/badge/Vector_DB-Pinecone-6B3FA0)](https://www.pinecone.io)
-[![Deploy](https://img.shields.io/badge/Deploy-Render.com-46E3B7?logo=render&logoColor=white)](https://synapsa-cloud-api.onrender.com/docs)
+[![Azure Ready](https://img.shields.io/badge/Azure-Container_Apps_%2B_OpenAI-0078D4?logo=microsoftazure&logoColor=white)](./infra/azure/DEPLOY_AZURE.md)
 
-> **Production-grade REST API** for Polish VAT invoice auditing using RAG + LLM.  
+> **Enterprise-ready REST API** for Polish VAT invoice auditing using **LangGraph**, **PII Guardrails**, **RAG**, and **multi-provider LLMs** (Groq Llama 3.3 70B / Azure OpenAI).  
 > Cloud-native migration from an offline GPU system (Qwen 2.5 + ChromaDB on RTX 3060).
 
 ---
 
-## 🚀 Live Demo & Deployment
+## Live Demo & Deployment Profiles
 
-### 🌐 Live Interactive Swagger UI
-👉 **[synapsa-cloud-api.onrender.com/docs](https://synapsa-cloud-api.onrender.com/docs)**  
-Liveness & metadata probe: **[`/health`](https://synapsa-cloud-api.onrender.com/health)**
+### 1. Live Public Demo (Render.com Free Tier — Groq + Pinecone)
+- **Interactive Swagger UI:** **[synapsa-cloud-api.onrender.com/docs](https://synapsa-cloud-api.onrender.com/docs)**
+- **Health / Readiness:** **`/health`** | **`/ready`**
+- *Note: Hosted on Render Free Tier — cold start after inactivity takes ~30–50s.*
 
-> *Note: Hosted on Render Free Tier. The container spins down during inactivity — initial cold start may take ~30–50 seconds on first request.*
-
-### 🐳 Run Locally via Docker
-
-```bash
-# 1. Build and run container
-docker build -t synapsa-cloud-api .
-docker run -p 8000:8000 --env-file .env synapsa-cloud-api
-
-# 2. Open interactive Swagger UI
-# http://localhost:8000/docs
-```
-
-Upload a Polish invoice (PDF/PNG/JPG/TXT) and receive a structured audit report in seconds.
+### 2. Azure Enterprise Profile (`infra/azure/`)
+Ready-to-deploy IaC (`main.bicep`, `containerapp.yaml`, `DEPLOY_AZURE.md`) targeting **EU regions (`westeurope` / `swedencentral`)** with:
+- **Azure OpenAI** (`LLM_PROVIDER=azure_openai`) authenticated via **System-Assigned Managed Identity** (`DefaultAzureCredential`, zero hardcoded keys)
+- **Azure Key Vault** secret hydration
+- **Azure AI Search** hybrid text + vector retrieval (`VECTOR_STORE_PROVIDER=azure_ai_search`) with automatic deterministic `local_json` fallback
+- **Pre-LLM PII Redaction** (`pii_guard.py`: masks IBAN/NRB, PESEL, emails, phone numbers, and neutralizes prompt injection before any external API call)
 
 ---
 
-## 🏗️ Architecture
+## Architecture (LangGraph StateGraph + Dual Cloud)
 
-```
-Client (PDF/PNG/JPG invoice)
-        │
-        ▼
-┌─────────────────────────────────────────────────────┐
-│              FastAPI (Render.com Docker)            │
-│                                                      │
-│  1. Document Parser                                  │
-│     PyMuPDF → text layer                            │
-│     Tesseract OCR → fallback for scanned docs       │
-│     Max file size: 5 MB (RAM guard)                 │
-│                                                      │
-│  2. Rule-Based Validator (vat_validator.py)          │
-│     NIP checksum · VAT rates · MPP · KSeF · Math    │
-│                                                      │
-│  3. RAG Retrieval (Pinecone)                        │
-│     fastembed BAAI/bge-small-en-v1.5 → cosine sim  │
-│     Knowledge base: Polish VAT law 2018–2026        │
-│                                                      │
-│  4. AI Analysis (Groq — Llama 3.3 70B)             │
-│     Semantic audit with legal context               │
-│     Graceful 429 fallback → returns rule-based only │
-└─────────────────────────────────────────────────────┘
-        │
-        ▼
-  JSON audit report
-  (errors · warnings · AI recommendations)
+```mermaid
+flowchart TD
+    IN["Invoice Upload (PDF / Image / TXT)"] --> PARSE["parse_document (PyMuPDF -> Tesseract OCR)"]
+    PARSE --> RULES["rule_validate (NIP, VAT, MPP, KSeF 30/32/35, Math)"]
+    RULES --> PII["pii_redact (Mask IBAN/NRB, PESEL, Email, Phone + Injection Guard)"]
+    PII --> RAG["rag_retrieve (Pinecone / Azure AI Search / local_json fallback)"]
+    RAG --> LLM["llm_audit (Groq Llama 3.3 70B or Azure OpenAI)"]
+
+    LLM -- "429 / Timeout / Provider Error" --> FB["deterministic_fallback (Schema-valid)"]
+    LLM -- "JSON Response" --> VAL["validate_ai_output (AIAnalysisSchema Pydantic v2)"]
+
+    VAL -- "Valid" --> FIN["finalize_report (requires_human_review flag + SQLite checkpoint)"]
+    VAL -- "Invalid JSON & attempts < max" --> REP["repair_json (1x LLM JSON Repair)"]
+    VAL -- "Exhausted" --> FB
+
+    REP -- "OK" --> VAL
+    REP -- "Error" --> FB
+    FB --> FIN
 ```
 
 ---
 
-## 📡 API Endpoints
+## API Endpoints
 
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/health` | Liveness probe + service metadata |
-| `GET` | `/info` | Architecture info |
-| `POST` | `/audit/rule-only` | Fast rule-based audit (no LLM cost) |
-| `POST` | `/audit/invoice` | Full audit: rule-based + RAG + Llama 3.3 70B |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Liveness probe + active provider/index metadata |
+| `GET` | `/ready` | Readiness probe (SQLite checkpointer + LLM config status) |
+| `GET` | `/info` | Architecture overview |
+| `POST` | `/audit/rule-only` | Fast deterministic audit (no LLM call, zero cost) |
+| `POST` | `/audit/invoice` | Full LangGraph audit (`rule + PII guard + RAG + LLM + repair/fallback`) |
+| `GET` | `/audit/{audit_id}/trace` | Persisted LangGraph state trace for compliance/auditability |
 
-**Example response:**
-```json
-{
-  "audit_id": "3f8a2c1d-...",
-  "invoice_year": 2026,
-  "status": "ERRORS",
-  "formal_errors": [
-    "Missing mandatory KSeF number (required from 01.04.2026)"
-  ],
-  "calculation_errors": [],
-  "warnings": ["Missing payment due date"],
-  "detected_nips": ["5213003161"],
-  "rag_context_used": true,
-  "ai_analysis": {
-    "vat_compliance": "VAT rate 23% is valid for 2026",
-    "ksef_assessment": "KSeF number absent — legally required since 01.04.2026",
-    "confidence": "MEDIUM",
-    "ai_summary": "Invoice contains one critical error: missing KSeF number..."
-  }
-}
-```
+*Authentication:* Leave `API_KEY` unset for public demo mode, or set `API_KEY` to enforce `X-API-Key` header authentication on `/audit/*`.
 
 ---
 
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Framework** | FastAPI (async) + Pydantic v2 |
-| **LLM** | Groq API — Llama 3.3 70B Versatile |
-| **Embeddings** | fastembed — BAAI/bge-small-en-v1.5 (local, no API cost) |
-| **Vector DB** | Pinecone serverless (`vat-norms-pl` index) |
-| **OCR** | PyMuPDF + Tesseract (pol+eng) |
-| **Hosting** | Render.com (Docker container) |
-| **Rate limit protection** | Graceful 429 fallback, 25s timeout, 5MB file guard |
-| **Knowledge Base** | Polish VAT law 2018–2026 (KSeF, MPP, SLIM VAT 3) |
-
----
-
-## 🔧 Local Setup
+## Run Locally & Test
 
 ```bash
 git clone https://github.com/BATTLEMETAL/synapsa-cloud-api
 cd synapsa-cloud-api
 
-pip install -r requirements.txt
-
+pip install -r requirements.txt -r requirements-dev.txt
 cp .env.example .env
-# Add: GROQ_API_KEY, PINECONE_API_KEY, PINECONE_INDEX_NAME
 
-# Seed vector DB (run ONCE)
-python scripts/seed_pinecone.py
+# Run unit & integration tests + golden benchmark
+pytest -v
+python evals/eval_audit_pipeline.py
 
-# Run locally
+# Run server locally
 python api.py
 # Open: http://localhost:8000/docs
 ```
 
----
-
-## 🏠 Origin
-
-Cloud migration of [Synapsa](https://github.com/BATTLEMETAL/Synapsa-Local-LLM-Agent) — a local multi-agent AI system for document auditing with strict offline/GDPR requirements.
-
-The original system runs 100% offline on consumer hardware (RTX 3060 12GB):
-- Local LLM: Qwen 2.5 7B (NF4 quantization via BitsAndBytes)
-- Local vector DB: ChromaDB + sentence-transformers
-- Custom Triton patches for Windows GPU compatibility
-
-This version replaces the GPU stack with cloud APIs (Groq + Pinecone) while keeping the core domain logic unchanged.
+### Run Locally via Docker
+```bash
+docker build -t synapsa-cloud-api .
+docker run -p 8000:8000 --env-file .env synapsa-cloud-api
+```
 
 ---
+
+## Origin
+
+Cloud migration of [Synapsa](https://github.com/BATTLEMETAL/Synapsa-Local-LLM-Agent) — a local multi-agent AI system for document auditing with strict offline/GDPR requirements on RTX 3060 12GB.
 
 *Built by Michał Zalewski | [github.com/BATTLEMETAL](https://github.com/BATTLEMETAL)*

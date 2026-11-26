@@ -6,6 +6,13 @@ __pycache__/
 .idea/
 .vscode/
 venv/
+.venv/
 *.egg-info/
 dist/
 build/
+data/
+*.db
+*.db-shm
+*.db-wal
+evals/eval_report.json
+TODOBANKOWOSC.md

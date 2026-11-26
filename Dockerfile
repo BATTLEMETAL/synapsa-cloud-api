@@ -1,8 +1,7 @@
 # ============================================================
 # Synapsa Cloud API — Dockerfile
-# Adapted from Synapsa offline system (github.com/BATTLEMETAL)
-#
-# No GPU required. Cloud-native: OpenAI + Pinecone.
+# Cloud-native VAT Invoice Auditor (FastAPI + LangGraph + RAG)
+# Supports Groq/Pinecone (Render) and Azure OpenAI/Search (ACA).
 # ============================================================
 
 FROM python:3.12-slim AS builder
@@ -26,7 +25,7 @@ FROM python:3.12-slim AS runtime
 
 WORKDIR /app
 
-# Copy only tesseract binaries and data from builder
+# Copy only tesseract binaries and runtime OS deps
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libgl1 libglib2.0-0 \
@@ -39,14 +38,19 @@ COPY --from=builder /install /usr/local
 
 # Copy application code
 COPY api.py .
+COPY config.py .
+COPY schemas.py .
+COPY pii_guard.py .
+COPY audit_graph.py .
 COPY document_parser.py .
 COPY vat_validator.py .
 COPY llm_service.py .
 COPY rag_service.py .
 COPY knowledge/ ./knowledge/
 
-# Security: non-root user
-RUN useradd --create-home --shell /bin/bash synapsa && \
+# Security: non-root user + writable data dir for SQLite checkpointer
+RUN mkdir -p /app/data && \
+    useradd --create-home --shell /bin/bash synapsa && \
     chown -R synapsa:synapsa /app
 USER synapsa
 
@@ -54,6 +58,7 @@ USER synapsa
 ENV PYTHONUNBUFFERED=1
 ENV TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
 ENV PORT=8000
+ENV CHECKPOINT_DB_PATH=/app/data/audit_checkpoints.db
 
 EXPOSE 8000
 EXPOSE 10000

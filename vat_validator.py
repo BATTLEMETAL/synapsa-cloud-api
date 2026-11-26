@@ -65,18 +65,21 @@ def validate_ksef_number(
     invoice_year: Optional[int] = None,
 ) -> dict:
     """
-    Validates Polish KSeF invoice number (35 characters).
-    Format: NIP(10) + Date(8: YYYYMMDD) + Identifier(17)
+    Validates Polish KSeF invoice identifier.
+    Supports:
+    - Official dashed format: NIP(10)-YYYYMMDD(8)-XXXXXX(6)-XXXXXX(6)-XX(2) (32 alnum chars)
+    - Short dashed format:    NIP(10)-YYYYMMDD(8)-XXXXXX(6)-XXXXXX(6) (30 alnum chars)
+    - Compact format:         NIP(10)+YYYYMMDD(8)+Identifier(17) (35 alnum chars)
     """
     from datetime import datetime
 
     cleaned = re.sub(r"[^a-zA-Z0-9]", "", ksef_str)
-    if len(cleaned) != 35:
+    if len(cleaned) not in (30, 32, 35):
         return {
             "valid": False,
             "error": (
                 f"Invalid KSeF length: {len(cleaned)} chars "
-                f"(required exactly 35)."
+                f"(required 30 or 32 alnum chars dashed, or 35 compact)."
             ),
         }
 
@@ -250,7 +253,11 @@ def run_audit(
 
     yn = _VAT_NORMS.get("years", {}).get(str(year)) or _VAT_NORMS.get("years", {}).get("2026", {})
     valid_vat_rates = yn.get("vat_rates", [23, 8, 5, 0])
-    split_thr = mpp_threshold if mpp_threshold is not None else yn.get("split_payment_threshold_pln", 15_000)
+    year_mpp_thr = yn.get("split_payment_threshold_pln", 15_000)
+    if "split_payment_threshold_pln" in yn and year_mpp_thr is None:
+        split_thr = None
+    else:
+        split_thr = mpp_threshold if mpp_threshold is not None else year_mpp_thr
     ksef_required = (
         ksef_required_override
         if ksef_required_override is not None
@@ -332,19 +339,18 @@ def run_audit(
 
     # ── KSeF ─────────────────────────────────────────────────────────────────
     ksef_matches = re.findall(
-        r"\b\d{10}-\d{8}-[a-zA-Z0-9]{6}-[a-zA-Z0-9]{6}\b|\b\d{35}\b", t
+        r"\b\d{10}-\d{8}-[a-zA-Z0-9]{6}-[a-zA-Z0-9]{6}(?:-[a-zA-Z0-9]{2})?\b|\b\d{18}[a-zA-Z0-9]{17}\b|\b\d{35}\b",
+        text,
     )
     detected_ksef = ksef_matches[0] if ksef_matches else None
     ksef_validation = None
 
     if detected_ksef:
-        clean_ksef = re.sub(r"[^a-zA-Z0-9]", "", detected_ksef)
-        if len(clean_ksef) == 35:
-            ksef_validation = validate_ksef_number(detected_ksef, seller_nip, year)
-            if not ksef_validation["valid"]:
-                formal_errors.append(f"KSeF error: {ksef_validation['error']}")
-            else:
-                recommendations.append(f"Valid KSeF number detected ✓")
+        ksef_validation = validate_ksef_number(detected_ksef, seller_nip, year)
+        if not ksef_validation["valid"]:
+            formal_errors.append(f"KSeF error: {ksef_validation['error']}")
+        else:
+            recommendations.append("Valid KSeF number detected ✓")
     else:
         if ksef_required:
             formal_errors.append("Missing mandatory KSeF number (required from 01.04.2026)")
