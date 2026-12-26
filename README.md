@@ -1,5 +1,6 @@
 # Synapsa Cloud API
 
+[![CI](https://github.com/BATTLEMETAL/synapsa-cloud-api/actions/workflows/ci.yml/badge.svg)](https://github.com/BATTLEMETAL/synapsa-cloud-api/actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)](https://langchain-ai.github.io/langgraph/)
 [![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://www.python.org)
